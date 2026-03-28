@@ -1,0 +1,1661 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FitFlow — Gestão de Academia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #0a0b0f;
+      --surface: #111318;
+      --surface2: #191c24;
+      --surface3: #1f2330;
+      --border: rgba(255,255,255,0.07);
+      --border2: rgba(255,255,255,0.12);
+      --accent: #c8f04a;
+      --accent2: #9fd830;
+      --accent-dim: rgba(200,240,74,0.12);
+      --accent-dim2: rgba(200,240,74,0.06);
+      --text: #f0f2f5;
+      --text2: #8a90a0;
+      --text3: #555c70;
+      --red: #ff4757;
+      --red-dim: rgba(255,71,87,0.12);
+      --green: #2ed573;
+      --green-dim: rgba(46,213,115,0.12);
+      --yellow: #ffa502;
+      --yellow-dim: rgba(255,165,2,0.12);
+      --blue: #74b9ff;
+      --font-display: 'Syne', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+      --radius: 14px;
+      --radius-sm: 8px;
+      --radius-lg: 20px;
+      --shadow: 0 4px 24px rgba(0,0,0,0.4);
+      --shadow-lg: 0 12px 48px rgba(0,0,0,0.5);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Noise texture overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.4;
+    }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      position: fixed;
+      left: 0; top: 0; bottom: 0;
+      width: 260px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      z-index: 100;
+      padding: 0;
+    }
+
+    .sidebar-logo {
+      padding: 28px 28px 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo-mark {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-icon {
+      width: 40px; height: 40px;
+      background: var(--accent);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #0a0b0f;
+      font-size: 18px;
+    }
+
+    .logo-text {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 22px;
+      letter-spacing: -0.5px;
+      color: var(--text);
+    }
+
+    .logo-text span {
+      color: var(--accent);
+    }
+
+    .logo-tagline {
+      font-size: 11px;
+      color: var(--text3);
+      margin-top: 2px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .nav-label {
+      font-size: 10px;
+      color: var(--text3);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      padding: 12px 16px 6px;
+      font-weight: 600;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 16px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      color: var(--text2);
+      font-size: 14px;
+      font-weight: 500;
+      border: none;
+      background: transparent;
+      width: 100%;
+      text-align: left;
+    }
+
+    .nav-item i {
+      width: 18px;
+      font-size: 15px;
+    }
+
+    .nav-item:hover {
+      background: var(--surface2);
+      color: var(--text);
+    }
+
+    .nav-item.active {
+      background: var(--accent-dim);
+      color: var(--accent);
+    }
+
+    .nav-item.active i {
+      color: var(--accent);
+    }
+
+    .nav-badge {
+      margin-left: auto;
+      background: var(--red);
+      color: white;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 20px;
+      min-width: 20px;
+      text-align: center;
+    }
+
+    .sidebar-footer {
+      padding: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .date-widget {
+      background: var(--surface2);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      border: 1px solid var(--border);
+    }
+
+    .date-widget .day {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    .date-widget .month-year {
+      font-size: 12px;
+      color: var(--text2);
+      margin-top: 2px;
+    }
+
+    /* ── MAIN ── */
+    .main {
+      margin-left: 260px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── TOPBAR ── */
+    .topbar {
+      position: sticky;
+      top: 0;
+      background: rgba(10,11,15,0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 50;
+    }
+
+    .topbar-title {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .topbar-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 18px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      border: none;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #0a0b0f;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent2);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 16px rgba(200,240,74,0.3);
+    }
+
+    .btn-ghost {
+      background: var(--surface2);
+      color: var(--text2);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface3);
+      color: var(--text);
+    }
+
+    .btn-danger {
+      background: var(--red-dim);
+      color: var(--red);
+      border: 1px solid rgba(255,71,87,0.2);
+    }
+
+    .btn-danger:hover {
+      background: var(--red);
+      color: white;
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 12px;
+    }
+
+    /* ── PAGE CONTENT ── */
+    .page { display: none; }
+    .page.active { display: block; }
+
+    .page-body {
+      padding: 32px;
+    }
+
+    /* ── KPI GRID ── */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+
+    .kpi-card:hover {
+      border-color: var(--border2);
+    }
+
+    .kpi-card::after {
+      content: '';
+      position: absolute;
+      top: 0; right: 0;
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      background: var(--accent-dim2);
+      transform: translate(20px, -20px);
+    }
+
+    .kpi-card.danger::after { background: var(--red-dim); }
+    .kpi-card.warning::after { background: var(--yellow-dim); }
+    .kpi-card.success::after { background: var(--green-dim); }
+
+    .kpi-icon {
+      width: 36px; height: 36px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      margin-bottom: 14px;
+    }
+
+    .kpi-icon.default { background: var(--accent-dim); color: var(--accent); }
+    .kpi-icon.success { background: var(--green-dim); color: var(--green); }
+    .kpi-icon.danger { background: var(--red-dim); color: var(--red); }
+    .kpi-icon.warning { background: var(--yellow-dim); color: var(--yellow); }
+
+    .kpi-label {
+      font-size: 11px;
+      color: var(--text3);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-weight: 600;
+    }
+
+    .kpi-value {
+      font-family: var(--font-display);
+      font-size: 36px;
+      font-weight: 800;
+      line-height: 1;
+      margin-top: 6px;
+    }
+
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--text3);
+      margin-top: 4px;
+    }
+
+    /* ── SEARCH & FILTER BAR ── */
+    .list-controls {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      align-items: center;
+    }
+
+    .search-box {
+      flex: 1;
+      position: relative;
+    }
+
+    .search-box i {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text3);
+      font-size: 14px;
+    }
+
+    .search-box input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 14px;
+      padding: 10px 14px 10px 40px;
+      transition: border-color 0.2s;
+    }
+
+    .search-box input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .filter-select {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text2);
+      font-family: var(--font-body);
+      font-size: 13px;
+      padding: 10px 14px;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+
+    .filter-select:focus { outline: none; border-color: var(--accent); }
+
+    /* ── STUDENT TABLE ── */
+    .students-table-wrapper {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .students-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    .students-table thead tr {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .students-table thead th {
+      padding: 14px 20px;
+      text-align: left;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text3);
+      background: var(--surface2);
+    }
+
+    .students-table tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background 0.15s;
+    }
+
+    .students-table tbody tr:last-child { border-bottom: none; }
+
+    .students-table tbody tr:hover {
+      background: var(--surface2);
+    }
+
+    .students-table td {
+      padding: 16px 20px;
+      vertical-align: middle;
+    }
+
+    .student-avatar {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: var(--accent-dim);
+      color: var(--accent);
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .student-name-cell {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .student-fullname {
+      font-weight: 600;
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    .student-since {
+      font-size: 11px;
+      color: var(--text3);
+      margin-top: 1px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .badge-ativo { background: var(--green-dim); color: var(--green); }
+    .badge-vencido { background: var(--red-dim); color: var(--red); }
+    .badge-alerta { background: var(--yellow-dim); color: var(--yellow); }
+
+    .badge::before {
+      content: '';
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .plan-chip {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--surface2);
+      color: var(--text2);
+      border: 1px solid var(--border);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .days-remaining {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .days-ok { color: var(--green); }
+    .days-warn { color: var(--yellow); }
+    .days-over { color: var(--red); }
+
+    .table-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 64px 20px;
+      color: var(--text3);
+    }
+
+    .empty-state i {
+      font-size: 48px;
+      margin-bottom: 16px;
+      opacity: 0.3;
+    }
+
+    .empty-state p {
+      font-size: 14px;
+    }
+
+    /* ── MODAL ── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(4px);
+      z-index: 200;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal-box {
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      width: 520px;
+      max-width: 95vw;
+      animation: modalIn 0.25s ease;
+      position: relative;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(16px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .modal-title {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text2);
+      width: 32px; height: 32px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+
+    .modal-close:hover { background: var(--red-dim); color: var(--red); }
+
+    .form-field {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text2);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 8px;
+    }
+
+    .form-input, .form-select {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 14px;
+      padding: 11px 14px;
+      transition: border-color 0.2s;
+      appearance: none;
+    }
+
+    .form-input:focus, .form-select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(200,240,74,0.08);
+    }
+
+    .form-select option { background: var(--surface2); }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    .form-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 24px;
+    }
+
+    /* ── TOAST ── */
+    .toast-container {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toast {
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: var(--radius-sm);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: var(--shadow);
+      animation: toastIn 0.3s ease;
+      min-width: 280px;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateX(20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .toast.success { border-left: 3px solid var(--green); }
+    .toast.warning { border-left: 3px solid var(--yellow); }
+    .toast.danger { border-left: 3px solid var(--red); }
+
+    .toast-icon { font-size: 16px; }
+    .toast.success .toast-icon { color: var(--green); }
+    .toast.warning .toast-icon { color: var(--yellow); }
+    .toast.danger .toast-icon { color: var(--red); }
+
+    /* ── CHARTS PAGE ── */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .chart-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+
+    .chart-card-title {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 20px;
+      color: var(--text);
+    }
+
+    canvas { max-height: 260px; }
+
+    /* ── FINANCE PAGE ── */
+    .finance-kpi {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .finance-big {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+
+    .finance-list {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .finance-list-header {
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .finance-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto auto;
+      gap: 20px;
+      padding: 14px 24px;
+      border-bottom: 1px solid var(--border);
+      align-items: center;
+      font-size: 13px;
+      transition: background 0.15s;
+    }
+
+    .finance-row:last-child { border-bottom: none; }
+    .finance-row:hover { background: var(--surface2); }
+    .finance-row .fn { font-weight: 600; }
+    .finance-row .fp { color: var(--text2); font-size: 12px; }
+    .finance-row .fv { font-weight: 700; color: var(--accent); font-family: var(--font-display); }
+    .finance-row .fs { font-size: 12px; }
+
+    /* ── TREINO MODAL ── */
+    .treino-block {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      font-size: 13px;
+      line-height: 1.8;
+      white-space: pre-wrap;
+      color: var(--text2);
+      margin: 16px 0;
+    }
+
+    .historico-item {
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text2);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .historico-item:last-child { border-bottom: none; }
+    .historico-item i { color: var(--green); font-size: 11px; }
+
+    /* ── SECTION HEADING ── */
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .section-sub {
+      font-size: 13px;
+      color: var(--text3);
+      margin-top: 2px;
+    }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 10px; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 1100px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .charts-grid { grid-template-columns: 1fr; }
+      .finance-kpi { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar { width: 60px; }
+      .sidebar-logo .logo-text, .sidebar-logo .logo-tagline, .nav-item span, .nav-label, .sidebar-footer .date-widget { display: none; }
+      .main { margin-left: 60px; }
+      .nav-item { justify-content: center; padding: 12px; }
+      .page-body { padding: 16px; }
+      .topbar { padding: 14px 16px; }
+      .kpi-grid { grid-template-columns: 1fr 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+
+    /* ── CONFIRM DIALOG ── */
+    .confirm-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(4px);
+      z-index: 300;
+      justify-content: center;
+      align-items: center;
+    }
+    .confirm-overlay.open { display: flex; }
+    .confirm-box {
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: var(--radius);
+      padding: 28px;
+      width: 360px;
+      max-width: 95vw;
+      animation: modalIn 0.2s ease;
+    }
+    .confirm-title { font-family: var(--font-display); font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+    .confirm-text { font-size: 13px; color: var(--text2); margin-bottom: 24px; }
+    .confirm-actions { display: flex; gap: 10px; }
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">
+      <div class="logo-icon"><i class="fas fa-dumbbell"></i></div>
+      <div>
+        <div class="logo-text">Fit<span>Flow</span></div>
+        <div class="logo-tagline">Academia Pro</div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-label">Principal</div>
+    <button class="nav-item active" onclick="showPage('alunos')">
+      <i class="fas fa-users"></i>
+      <span>Alunos</span>
+      <span class="nav-badge" id="badgeVencidos" style="display:none">0</span>
+    </button>
+    <button class="nav-item" onclick="showPage('financeiro')">
+      <i class="fas fa-coins"></i>
+      <span>Financeiro</span>
+    </button>
+    <button class="nav-item" onclick="showPage('relatorios')">
+      <i class="fas fa-chart-pie"></i>
+      <span>Relatórios</span>
+    </button>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="date-widget">
+      <div class="day" id="sidebarDay">—</div>
+      <div class="month-year" id="sidebarDate">—</div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-title" id="topbarTitle">Alunos</div>
+    <div class="topbar-actions">
+      <button class="btn btn-ghost" onclick="exportarCSV()">
+        <i class="fas fa-download"></i> Exportar
+      </button>
+      <button class="btn btn-primary" onclick="openModal()">
+        <i class="fas fa-plus"></i> Novo Aluno
+      </button>
+    </div>
+  </header>
+
+  <!-- PAGE: ALUNOS -->
+  <div class="page active page-body" id="pageAlunos">
+    <!-- KPIs -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-icon default"><i class="fas fa-users"></i></div>
+        <div class="kpi-label">Total de Alunos</div>
+        <div class="kpi-value" id="kpiTotal">0</div>
+        <div class="kpi-sub">cadastrados no sistema</div>
+      </div>
+      <div class="kpi-card success">
+        <div class="kpi-icon success"><i class="fas fa-check-circle"></i></div>
+        <div class="kpi-label">Alunos Ativos</div>
+        <div class="kpi-value" id="kpiAtivos">0</div>
+        <div class="kpi-sub">com plano vigente</div>
+      </div>
+      <div class="kpi-card danger">
+        <div class="kpi-icon danger"><i class="fas fa-exclamation-circle"></i></div>
+        <div class="kpi-label">Planos Vencidos</div>
+        <div class="kpi-value" id="kpiVencidos">0</div>
+        <div class="kpi-sub">precisam renovar</div>
+      </div>
+      <div class="kpi-card warning">
+        <div class="kpi-icon warning"><i class="fas fa-clock"></i></div>
+        <div class="kpi-label">Vencem em 3 dias</div>
+        <div class="kpi-value" id="kpiAlertas">0</div>
+        <div class="kpi-sub">requerem atenção</div>
+      </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="section-heading">
+      <div>
+        <div class="section-title">Lista de Alunos</div>
+        <div class="section-sub" id="listSubtitle">Carregando…</div>
+      </div>
+    </div>
+
+    <div class="list-controls">
+      <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input type="text" placeholder="Buscar aluno por nome…" oninput="renderTable()" id="searchInput">
+      </div>
+      <select class="filter-select" id="filterStatus" onchange="renderTable()">
+        <option value="todos">Todos</option>
+        <option value="ativo">Ativos</option>
+        <option value="vencido">Vencidos</option>
+        <option value="alerta">Próx. vencimento</option>
+      </select>
+      <select class="filter-select" id="filterObjetivo" onchange="renderTable()">
+        <option value="todos">Todos objetivos</option>
+        <option value="hipertrofia">Hipertrofia</option>
+        <option value="emagrecimento">Emagrecimento</option>
+        <option value="condicionamento">Condicionamento</option>
+      </select>
+    </div>
+
+    <div class="students-table-wrapper">
+      <table class="students-table">
+        <thead>
+          <tr>
+            <th>Aluno</th>
+            <th>Objetivo</th>
+            <th>Plano</th>
+            <th>Vencimento</th>
+            <th>Status</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- PAGE: FINANCEIRO -->
+  <div class="page page-body" id="pageFinanceiro">
+    <div class="section-heading">
+      <div>
+        <div class="section-title">Análise Financeira</div>
+        <div class="section-sub">Receitas e projeções</div>
+      </div>
+      <button class="btn btn-ghost" onclick="exportarCSV()">
+        <i class="fas fa-download"></i> Exportar CSV
+      </button>
+    </div>
+
+    <div class="finance-kpi" id="financeKPI"></div>
+
+    <div class="finance-list">
+      <div class="finance-list-header">Receita por Aluno</div>
+      <div id="financeRows"></div>
+    </div>
+  </div>
+
+  <!-- PAGE: RELATÓRIOS -->
+  <div class="page page-body" id="pageRelatorios">
+    <div class="section-heading">
+      <div>
+        <div class="section-title">Relatórios e Gráficos</div>
+        <div class="section-sub">Distribuição da base de alunos</div>
+      </div>
+    </div>
+    <div class="charts-grid">
+      <div class="chart-card">
+        <div class="chart-card-title">Distribuição por Objetivo</div>
+        <canvas id="chartObjetivos"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-card-title">Distribuição por Plano</div>
+        <canvas id="chartPlanos"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-card-title">Status dos Planos</div>
+        <canvas id="chartStatus"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-card-title">Receita por Tipo de Plano (R$)</div>
+        <canvas id="chartReceita"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: NOVO ALUNO -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title">Cadastrar Aluno</div>
+      <button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button>
+    </div>
+
+    <div class="form-field">
+      <label class="form-label">Nome completo</label>
+      <input class="form-input" id="fNome" type="text" placeholder="Ex: Maria Oliveira" autocomplete="off">
+    </div>
+    <div class="form-row">
+      <div class="form-field">
+        <label class="form-label">Plano</label>
+        <select class="form-select" id="fPlano">
+          <option value="mensal">Mensal — R$ 99,90</option>
+          <option value="trimestral">Trimestral — R$ 269,70</option>
+          <option value="anual">Anual — R$ 990,00</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label class="form-label">Objetivo</label>
+        <select class="form-select" id="fObjetivo">
+          <option value="hipertrofia">Hipertrofia</option>
+          <option value="emagrecimento">Emagrecimento</option>
+          <option value="condicionamento">Condicionamento</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-field">
+      <label class="form-label">Data de início</label>
+      <input class="form-input" id="fData" type="date">
+    </div>
+
+    <div class="form-actions">
+      <button class="btn btn-ghost" style="flex:1" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" style="flex:2" onclick="addAluno()">
+        <i class="fas fa-user-plus"></i> Cadastrar Aluno
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: DETALHES ALUNO -->
+<div class="modal-overlay" id="detalheOverlay">
+  <div class="modal-box" style="width:580px">
+    <div class="modal-header">
+      <div class="modal-title" id="detalheNome">—</div>
+      <button class="modal-close" onclick="closeDetalhe()"><i class="fas fa-times"></i></button>
+    </div>
+    <div id="detalheBody"></div>
+    <div class="form-actions" id="detalheActions"></div>
+  </div>
+</div>
+
+<!-- CONFIRM DIALOG -->
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-box">
+    <div class="confirm-title" id="confirmTitle">Confirmar</div>
+    <div class="confirm-text" id="confirmText"></div>
+    <div class="confirm-actions">
+      <button class="btn btn-ghost" style="flex:1" onclick="closeConfirm()">Cancelar</button>
+      <button class="btn btn-danger" style="flex:1" id="confirmBtn">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOASTS -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ═══════════════════════════════════════════
+//  ESTADO
+// ═══════════════════════════════════════════
+let alunos = JSON.parse(localStorage.getItem('fitflow_alunos')) || [];
+let charts = {};
+let confirmCallback = null;
+
+// ═══════════════════════════════════════════
+//  UTILITÁRIOS
+// ═══════════════════════════════════════════
+function salvar() {
+  localStorage.setItem('fitflow_alunos', JSON.stringify(alunos));
+}
+
+function initials(name) {
+  return name.split(' ').slice(0,2).map(w => w[0]).join('').toUpperCase();
+}
+
+function formatDate(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  return d.toLocaleDateString('pt-BR');
+}
+
+function calcularVencimento(dataStr, plano) {
+  const d = new Date(dataStr + 'T12:00:00');
+  if (plano === 'mensal') d.setMonth(d.getMonth() + 1);
+  if (plano === 'trimestral') d.setMonth(d.getMonth() + 3);
+  if (plano === 'anual') d.setFullYear(d.getFullYear() + 1);
+  return d;
+}
+
+function diasRestantes(vencimento) {
+  const hoje = new Date(); hoje.setHours(0,0,0,0);
+  const v = new Date(vencimento); v.setHours(0,0,0,0);
+  return Math.ceil((v - hoje) / 86400000);
+}
+
+function statusAluno(a) {
+  const dias = diasRestantes(a.vencimento);
+  if (dias < 0) return 'vencido';
+  if (dias <= 3) return 'alerta';
+  return 'ativo';
+}
+
+function precoPlano(plano) {
+  return { mensal: 99.90, trimestral: 269.70, anual: 990.00 }[plano] || 0;
+}
+
+function nomeObjetivo(obj) {
+  return { hipertrofia: 'Hipertrofia', emagrecimento: 'Emagrecimento', condicionamento: 'Condicionamento' }[obj] || obj;
+}
+
+function nomePlano(plano) {
+  return { mensal: 'Mensal', trimestral: 'Trimestral', anual: 'Anual' }[plano] || plano;
+}
+
+function gerarTreino(objetivo) {
+  const treinos = {
+    hipertrofia: `SPLIT SEMANAL — HIPERTROFIA\n\nSeg: Peito + Tríceps\nTer: Costas + Bíceps\nQua: Pernas\nQui: Ombro + Abdômen\nSex: Full Body leve\nSáb: Cardio / Descanso ativo`,
+    emagrecimento: `TREINO CARDIO — EMAGRECIMENTO\n\nSeg: HIIT 20 min\nTer: Musculação + Cardio 15 min\nQua: Funcional circuito\nQui: Musculação membros sup.\nSex: Cardio 40 min (moderado)\nSáb: Alongamento / Yoga`,
+    condicionamento: `TREINO FUNCIONAL — CONDICIONAMENTO\n\nSeg: Circuito funcional\nTer: Cardio aeróbico\nQua: Core + Mobilidade\nQui: HIIT + Calistenia\nSex: Treino misto\nSáb: Yoga / Alongamento`
+  };
+  return treinos[objetivo] || '';
+}
+
+// ═══════════════════════════════════════════
+//  TOAST
+// ═══════════════════════════════════════════
+function toast(msg, type = 'success') {
+  const icons = { success: 'check-circle', warning: 'exclamation-triangle', danger: 'times-circle' };
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = `<i class="fas fa-${icons[type]} toast-icon"></i><span>${msg}</span>`;
+  document.getElementById('toastContainer').appendChild(el);
+  setTimeout(() => el.style.opacity = '0', 3500);
+  setTimeout(() => el.remove(), 4000);
+}
+
+// ═══════════════════════════════════════════
+//  CONFIRM
+// ═══════════════════════════════════════════
+function openConfirm(title, text, cb) {
+  document.getElementById('confirmTitle').textContent = title;
+  document.getElementById('confirmText').textContent = text;
+  document.getElementById('confirmBtn').onclick = () => { cb(); closeConfirm(); };
+  document.getElementById('confirmOverlay').classList.add('open');
+}
+
+function closeConfirm() {
+  document.getElementById('confirmOverlay').classList.remove('open');
+}
+
+// ═══════════════════════════════════════════
+//  MODAL NOVO ALUNO
+// ═══════════════════════════════════════════
+function openModal() {
+  document.getElementById('fNome').value = '';
+  document.getElementById('fData').value = new Date().toISOString().split('T')[0];
+  document.getElementById('modalOverlay').classList.add('open');
+  setTimeout(() => document.getElementById('fNome').focus(), 100);
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+
+function addAluno() {
+  const nome = document.getElementById('fNome').value.trim();
+  const plano = document.getElementById('fPlano').value;
+  const objetivo = document.getElementById('fObjetivo').value;
+  const dataInicio = document.getElementById('fData').value;
+
+  if (!nome) {
+    toast('Informe o nome do aluno', 'warning');
+    document.getElementById('fNome').focus();
+    return;
+  }
+  if (!dataInicio) {
+    toast('Informe a data de início', 'warning');
+    return;
+  }
+
+  const novo = {
+    id: Date.now(),
+    nome,
+    plano,
+    objetivo,
+    treino: gerarTreino(objetivo),
+    dataInicio,
+    vencimento: calcularVencimento(dataInicio, plano).toISOString(),
+    preco: precoPlano(plano),
+    historico: [],
+    dataCadastro: new Date().toISOString()
+  };
+
+  alunos.push(novo);
+  salvar();
+  closeModal();
+  renderAll();
+  toast(`${nome} cadastrado com sucesso!`);
+}
+
+// ═══════════════════════════════════════════
+//  AÇÕES DO ALUNO
+// ═══════════════════════════════════════════
+function registrarTreino(id) {
+  const a = alunos.find(x => x.id === id);
+  if (!a) return;
+  a.historico.unshift(new Date().toLocaleString('pt-BR'));
+  if (a.historico.length > 15) a.historico.pop();
+  salvar();
+  renderAll();
+  toast(`Treino registrado para ${a.nome}`);
+  closeDetalhe();
+}
+
+function renovarPlano(id) {
+  const a = alunos.find(x => x.id === id);
+  if (!a) return;
+  const hoje = new Date().toISOString().split('T')[0];
+  a.dataInicio = hoje;
+  a.vencimento = calcularVencimento(hoje, a.plano).toISOString();
+  salvar();
+  renderAll();
+  toast(`Plano de ${a.nome} renovado!`);
+  closeDetalhe();
+}
+
+function removerAluno(id) {
+  const a = alunos.find(x => x.id === id);
+  if (!a) return;
+  openConfirm(
+    'Remover Aluno',
+    `Tem certeza que deseja remover ${a.nome} do sistema? Esta ação não pode ser desfeita.`,
+    () => {
+      alunos = alunos.filter(x => x.id !== id);
+      salvar();
+      renderAll();
+      toast(`${a.nome} foi removido`, 'warning');
+      closeDetalhe();
+    }
+  );
+}
+
+// ═══════════════════════════════════════════
+//  MODAL DETALHE
+// ═══════════════════════════════════════════
+function openDetalhe(id) {
+  const a = alunos.find(x => x.id === id);
+  if (!a) return;
+  const st = statusAluno(a);
+  const dias = diasRestantes(a.vencimento);
+  const stLabel = { ativo: 'Ativo', vencido: 'Vencido', alerta: 'Vence em breve' }[st];
+
+  document.getElementById('detalheNome').textContent = a.nome;
+
+  const historico = a.historico.length
+    ? a.historico.map(h => `<div class="historico-item"><i class="fas fa-check-circle"></i>${h}</div>`).join('')
+    : '<div style="color:var(--text3);font-size:13px;">Nenhum treino registrado ainda.</div>';
+
+  document.getElementById('detalheBody').innerHTML = `
+    <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;">
+      <span class="badge badge-${st}">${stLabel}</span>
+      <span class="plan-chip">${nomePlano(a.plano)}</span>
+      <span class="plan-chip">${nomeObjetivo(a.objetivo)}</span>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;">
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:14px;">
+        <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">Início</div>
+        <div style="font-weight:600;">${formatDate(a.dataInicio)}</div>
+      </div>
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:14px;">
+        <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">Vencimento</div>
+        <div style="font-weight:600;">${formatDate(a.vencimento)}</div>
+        <div style="font-size:11px;color:${dias < 0 ? 'var(--red)' : dias <= 3 ? 'var(--yellow)' : 'var(--green)'};">
+          ${dias < 0 ? `Vencido há ${Math.abs(dias)} dias` : `${dias} dias restantes`}
+        </div>
+      </div>
+    </div>
+    <div style="font-size:12px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Plano de Treino</div>
+    <div class="treino-block">${a.treino}</div>
+    <div style="font-size:12px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Histórico de Treinos (${a.historico.length})</div>
+    <div style="max-height:160px;overflow-y:auto;">${historico}</div>
+  `;
+
+  document.getElementById('detalheActions').innerHTML = `
+    <button class="btn btn-ghost" style="flex:1" onclick="registrarTreino(${id})"><i class="fas fa-check"></i> Registrar Treino</button>
+    <button class="btn btn-ghost" style="flex:1" onclick="renovarPlano(${id})"><i class="fas fa-sync"></i> Renovar Plano</button>
+    <button class="btn btn-danger" onclick="removerAluno(${id})"><i class="fas fa-trash"></i></button>
+  `;
+
+  document.getElementById('detalheOverlay').classList.add('open');
+}
+
+function closeDetalhe() {
+  document.getElementById('detalheOverlay').classList.remove('open');
+}
+
+// ═══════════════════════════════════════════
+//  RENDER TABLE
+// ═══════════════════════════════════════════
+function renderTable() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const fs = document.getElementById('filterStatus').value;
+  const fo = document.getElementById('filterObjetivo').value;
+
+  let list = alunos.filter(a => {
+    const st = statusAluno(a);
+    const matchQ = a.nome.toLowerCase().includes(q);
+    const matchS = fs === 'todos' || st === fs;
+    const matchO = fo === 'todos' || a.objetivo === fo;
+    return matchQ && matchS && matchO;
+  });
+
+  const tbody = document.getElementById('tableBody');
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><i class="fas fa-users"></i><p>Nenhum aluno encontrado</p></div></td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = list.map(a => {
+    const st = statusAluno(a);
+    const dias = diasRestantes(a.vencimento);
+    const stLabel = { ativo: 'Ativo', vencido: 'Vencido', alerta: 'Alerta' }[st];
+    const diasClass = dias < 0 ? 'days-over' : dias <= 3 ? 'days-warn' : 'days-ok';
+    const diasText = dias < 0 ? `${Math.abs(dias)}d atrás` : `${dias}d restantes`;
+
+    return `
+      <tr onclick="openDetalhe(${a.id})" style="cursor:pointer">
+        <td>
+          <div class="student-name-cell">
+            <div class="student-avatar">${initials(a.nome)}</div>
+            <div>
+              <div class="student-fullname">${a.nome}</div>
+              <div class="student-since">desde ${formatDate(a.dataInicio)}</div>
+            </div>
+          </div>
+        </td>
+        <td><span style="font-size:13px;color:var(--text2)">${nomeObjetivo(a.objetivo)}</span></td>
+        <td><span class="plan-chip">${nomePlano(a.plano)}</span></td>
+        <td>
+          <div style="font-size:13px">${formatDate(a.vencimento)}</div>
+          <div class="days-remaining ${diasClass}">${diasText}</div>
+        </td>
+        <td><span class="badge badge-${st}">${stLabel}</span></td>
+        <td>
+          <div class="table-actions" onclick="event.stopPropagation()">
+            <button class="btn btn-ghost btn-sm" onclick="registrarTreino(${a.id})" title="Registrar Treino"><i class="fas fa-check"></i></button>
+            <button class="btn btn-ghost btn-sm" onclick="renovarPlano(${a.id})" title="Renovar Plano"><i class="fas fa-sync"></i></button>
+            <button class="btn btn-danger btn-sm" onclick="removerAluno(${a.id})" title="Remover"><i class="fas fa-trash"></i></button>
+          </div>
+        </td>
+      </tr>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════
+//  KPIs
+// ═══════════════════════════════════════════
+function renderKPIs() {
+  const total = alunos.length;
+  const ativos = alunos.filter(a => statusAluno(a) === 'ativo').length;
+  const vencidos = alunos.filter(a => statusAluno(a) === 'vencido').length;
+  const alertas = alunos.filter(a => statusAluno(a) === 'alerta').length;
+
+  document.getElementById('kpiTotal').textContent = total;
+  document.getElementById('kpiAtivos').textContent = ativos;
+  document.getElementById('kpiVencidos').textContent = vencidos;
+  document.getElementById('kpiAlertas').textContent = alertas;
+
+  const badge = document.getElementById('badgeVencidos');
+  if (vencidos > 0) {
+    badge.textContent = vencidos;
+    badge.style.display = '';
+  } else {
+    badge.style.display = 'none';
+  }
+
+  const subtitle = document.getElementById('listSubtitle');
+  subtitle.textContent = `${total} aluno${total !== 1 ? 's' : ''} · ${ativos} ativo${ativos !== 1 ? 's' : ''} · ${vencidos} vencido${vencidos !== 1 ? 's' : ''}`;
+}
+
+// ═══════════════════════════════════════════
+//  FINANCEIRO
+// ═══════════════════════════════════════════
+function renderFinanceiro() {
+  const total = alunos.reduce((s, a) => s + a.preco, 0);
+  const ativos = alunos.filter(a => statusAluno(a) === 'ativo');
+  const receitaAtiva = ativos.reduce((s, a) => s + a.preco, 0);
+  const ticketMedio = alunos.length ? total / alunos.length : 0;
+
+  document.getElementById('financeKPI').innerHTML = `
+    <div class="kpi-card">
+      <div class="kpi-icon default"><i class="fas fa-wallet"></i></div>
+      <div class="kpi-label">Faturamento Total</div>
+      <div class="kpi-value" style="font-size:28px">R$ ${total.toLocaleString('pt-BR', {minimumFractionDigits:2})}</div>
+      <div class="kpi-sub">todos os alunos cadastrados</div>
+    </div>
+    <div class="kpi-card success">
+      <div class="kpi-icon success"><i class="fas fa-money-bill-wave"></i></div>
+      <div class="kpi-label">Receita Ativa</div>
+      <div class="kpi-value" style="font-size:28px">R$ ${receitaAtiva.toLocaleString('pt-BR', {minimumFractionDigits:2})}</div>
+      <div class="kpi-sub">planos vigentes</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon default"><i class="fas fa-chart-line"></i></div>
+      <div class="kpi-label">Ticket Médio</div>
+      <div class="kpi-value" style="font-size:28px">R$ ${ticketMedio.toLocaleString('pt-BR', {minimumFractionDigits:2})}</div>
+      <div class="kpi-sub">por aluno</div>
+    </div>
+  `;
+
+  const sorted = [...alunos].sort((a, b) => b.preco - a.preco);
+  document.getElementById('financeRows').innerHTML = sorted.length
+    ? sorted.map(a => {
+        const st = statusAluno(a);
+        return `<div class="finance-row">
+          <div><div class="fn">${a.nome}</div><div class="fp">${nomeObjetivo(a.objetivo)}</div></div>
+          <div><span class="plan-chip">${nomePlano(a.plano)}</span></div>
+          <div><span class="badge badge-${st}">${{ativo:'Ativo',vencido:'Vencido',alerta:'Alerta'}[st]}</span></div>
+          <div class="fv">R$ ${a.preco.toFixed(2)}</div>
+        </div>`;
+      }).join('')
+    : '<div style="padding:40px;text-align:center;color:var(--text3);font-size:13px;">Nenhum aluno cadastrado</div>';
+}
+
+// ═══════════════════════════════════════════
+//  GRÁFICOS
+// ═══════════════════════════════════════════
+const chartDefaults = {
+  color: '#8a90a0',
+  borderColor: 'rgba(255,255,255,0.05)',
+};
+
+Chart.defaults.color = chartDefaults.color;
+Chart.defaults.borderColor = chartDefaults.borderColor;
+Chart.defaults.font.family = "'DM Sans', sans-serif";
+
+function destroyCharts() {
+  Object.values(charts).forEach(c => c && c.destroy());
+  charts = {};
+}
+
+function renderCharts() {
+  destroyCharts();
+
+  const COLORS = ['#c8f04a', '#74b9ff', '#ff6b6b', '#ffd93d', '#6c5ce7'];
+
+  const objetivos = ['hipertrofia','emagrecimento','condicionamento'].map(o => alunos.filter(a => a.objetivo === o).length);
+  const planos = ['mensal','trimestral','anual'].map(p => alunos.filter(a => a.plano === p).length);
+  const status = ['ativo','alerta','vencido'].map(s => alunos.filter(a => statusAluno(a) === s).length);
+  const receita = ['mensal','trimestral','anual'].map(p => alunos.filter(a => a.plano === p).reduce((s,a)=>s+a.preco,0));
+
+  const doughnutOpts = {
+    responsive: true,
+    maintainAspectRatio: true,
+    plugins: { legend: { position: 'bottom', labels: { padding: 16, usePointStyle: true } } },
+    cutout: '65%'
+  };
+
+  charts.obj = new Chart(document.getElementById('chartObjetivos'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Hipertrofia', 'Emagrecimento', 'Condicionamento'],
+      datasets: [{ data: objetivos, backgroundColor: COLORS, borderWidth: 0 }]
+    },
+    options: doughnutOpts
+  });
+
+  charts.plano = new Chart(document.getElementById('chartPlanos'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Mensal', 'Trimestral', 'Anual'],
+      datasets: [{ data: planos, backgroundColor: ['#c8f04a','#74b9ff','#ffd93d'], borderWidth: 0 }]
+    },
+    options: doughnutOpts
+  });
+
+  charts.status = new Chart(document.getElementById('chartStatus'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Ativos', 'Alertas', 'Vencidos'],
+      datasets: [{ data: status, backgroundColor: ['#2ed573','#ffa502','#ff4757'], borderWidth: 0 }]
+    },
+    options: doughnutOpts
+  });
+
+  charts.receita = new Chart(document.getElementById('chartReceita'), {
+    type: 'bar',
+    data: {
+      labels: ['Mensal', 'Trimestral', 'Anual'],
+      datasets: [{
+        label: 'Receita (R$)',
+        data: receita,
+        backgroundColor: ['rgba(200,240,74,0.7)','rgba(116,185,255,0.7)','rgba(255,217,61,0.7)'],
+        borderColor: ['#c8f04a','#74b9ff','#ffd93d'],
+        borderWidth: 2,
+        borderRadius: 8,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { color: 'rgba(255,255,255,0.05)' } },
+        y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { callback: v => 'R$'+v } }
+      }
+    }
+  });
+}
+
+// ═══════════════════════════════════════════
+//  NAVEGAÇÃO
+// ═══════════════════════════════════════════
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+  const pages = { alunos: 'pageAlunos', financeiro: 'pageFinanceiro', relatorios: 'pageRelatorios' };
+  const titles = { alunos: 'Alunos', financeiro: 'Financeiro', relatorios: 'Relatórios' };
+
+  document.getElementById(pages[name]).classList.add('active');
+  document.querySelectorAll('.nav-item')[['alunos','financeiro','relatorios'].indexOf(name)].classList.add('active');
+  document.getElementById('topbarTitle').textContent = titles[name];
+
+  if (name === 'financeiro') renderFinanceiro();
+  if (name === 'relatorios') renderCharts();
+}
+
+// ═══════════════════════════════════════════
+//  EXPORTAR
+// ═══════════════════════════════════════════
+function exportarCSV() {
+  const header = 'Nome,Plano,Valor (R$),Objetivo,Início,Vencimento,Status,Treinos Realizados\n';
+  const rows = alunos.map(a => {
+    const st = { ativo: 'Ativo', vencido: 'Vencido', alerta: 'Alerta' }[statusAluno(a)];
+    return `"${a.nome}",${nomePlano(a.plano)},${a.preco.toFixed(2)},${nomeObjetivo(a.objetivo)},${a.dataInicio},${new Date(a.vencimento).toLocaleDateString('pt-BR')},${st},${a.historico.length}`;
+  }).join('\n');
+
+  const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `fitflow_${new Date().toISOString().split('T')[0]}.csv`;
+  a.click();
+  toast('Relatório exportado com sucesso!');
+}
+
+// ═══════════════════════════════════════════
+//  RELÓGIO SIDEBAR
+// ═══════════════════════════════════════════
+function updateDate() {
+  const now = new Date();
+  const meses = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  const dias = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+  document.getElementById('sidebarDay').textContent = now.getDate();
+  document.getElementById('sidebarDate').textContent = `${meses[now.getMonth()]} ${now.getFullYear()} · ${dias[now.getDay()]}`;
+}
+
+// ═══════════════════════════════════════════
+//  RENDER ALL
+// ═══════════════════════════════════════════
+function renderAll() {
+  renderKPIs();
+  renderTable();
+}
+
+// ═══════════════════════════════════════════
+//  CLOSE MODALS ON OVERLAY CLICK
+// ═══════════════════════════════════════════
+document.getElementById('modalOverlay').addEventListener('click', e => { if (e.target === e.currentTarget) closeModal(); });
+document.getElementById('detalheOverlay').addEventListener('click', e => { if (e.target === e.currentTarget) closeDetalhe(); });
+document.getElementById('confirmOverlay').addEventListener('click', e => { if (e.target === e.currentTarget) closeConfirm(); });
+
+// ═══════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════
+updateDate();
+setInterval(updateDate, 60000);
+renderAll();
+
+// Alertas automáticos na inicialização
+setTimeout(() => {
+  alunos.filter(a => statusAluno(a) === 'vencido').slice(0,3).forEach(a => {
+    toast(`⚠️ ${a.nome} com plano vencido`, 'danger');
+  });
+  alunos.filter(a => statusAluno(a) === 'alerta').slice(0,2).forEach(a => {
+    toast(`⏰ ${a.nome} — plano vence em breve`, 'warning');
+  });
+}, 800);
+</script>
+</body>
+</html>
